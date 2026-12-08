@@ -274,16 +274,6 @@ in rec {
     ];
   }
   (
-    let
-      scriptDependencies = [
-        bash
-        util-linux
-        udev
-        coreutils
-        xfsprogs
-        python
-      ];
-    in
       ''
       mkdir -p $out/{bin,etc,${sitePackages},share/bash-completion/completions}
       cp -r ${ceph}/bin/{ceph,.ceph-wrapped,rados,rbd,rbdmap} $out/bin
@@ -306,13 +296,5 @@ in rec {
       # provide upstream udev rules
       cp -r "${src}/udev" "$out/etc/"
       substituteInPlace $out/etc/udev/* --replace "/usr/bin/" "$out/bin/"
-
-      install -D -m 755 ${./rbd-locktool.py} $out/bin/.rbd-locktool.py
-      makeWrapper $out/bin/.rbd-locktool.py $out/bin/rbd-locktool \
-        --set PATH "${lib.makeBinPath scriptDependencies}:$out/bin"
-
-      install -D -m 755 ${./rbd-mount.sh} $out/bin/.rbd-mount.sh
-      makeWrapper $out/bin/.rbd-mount.sh $out/bin/rbd-mount \
-        --set PATH "${lib.makeBinPath scriptDependencies}:$out/bin"
    '');
 }
